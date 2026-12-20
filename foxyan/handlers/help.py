@@ -33,6 +33,7 @@ async def func(message: Message):
 🌾 /farm — посадить/собрать
 😴 /rest — восстановить энергию
 🏋️ /train — улучшить параметры
+🏡 /home — улучшать норку
 🌦 /weather — погода мира
 🧭 /expedition — вылазка
 📜 /quests — задания дня

@@ -1,6 +1,6 @@
 import unittest
 
-from foxyan.utils.activity_rules import farm_yield, mine_reward, rest_energy, training_cost
+from foxyan.utils.activity_rules import farm_yield, home_upgrade_cost, mine_reward, rest_energy, training_cost
 
 
 class ActivityRulesTests(unittest.TestCase):
@@ -24,6 +24,12 @@ class ActivityRulesTests(unittest.TestCase):
         self.assertEqual(training_cost(2), 75)
         with self.assertRaises(ValueError):
             training_cost(20)
+
+    def test_home_upgrade_cost_scales_and_caps(self):
+        self.assertEqual(home_upgrade_cost(1), 100)
+        self.assertEqual(home_upgrade_cost(9), 900)
+        with self.assertRaises(ValueError):
+            home_upgrade_cost(10)
 
     def test_resting_is_capped_at_max_energy(self):
         self.assertEqual(rest_energy(20, 100), 45)

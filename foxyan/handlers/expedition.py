@@ -74,6 +74,11 @@ async def start_expedition(call: CallbackQuery):
     today = datetime.now(timezone.utc).date()
     weather_label, _weather_hint = WEATHERS[weather_index(today)]
     amount, coins = weather_bonus(today, biome_index, encounter.amount, encounter.coins)
+    cursor.execute("SELECT level FROM fox_homes WHERE user_id = %s", (call.from_user.id,))
+    home = cursor.fetchone()
+    home_level = home[0] if home else 1
+    amount += home_level // 2
+    coins += home_level * 2
     cursor.execute("SELECT count FROM items WHERE user_id = %s AND id = %s", (call.from_user.id, encounter.item_id))
     row = cursor.fetchone()
     if row:

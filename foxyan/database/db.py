@@ -150,3 +150,6 @@ cursor.execute("""CREATE TABLE IF NOT EXISTS achievement_claims(
     reward INT NOT NULL,
     claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (user_id, achievement))""")
+cursor.execute("""CREATE TABLE IF NOT EXISTS fox_homes(
+    user_id BIGINT PRIMARY KEY,
+    level SMALLINT NOT NULL DEFAULT 1 CHECK (level BETWEEN 1 AND 10))""")

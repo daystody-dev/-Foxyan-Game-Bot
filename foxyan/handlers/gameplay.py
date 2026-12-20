@@ -4,8 +4,9 @@ from aiogram import F, Router
 from aiogram.filters.command import Command
 from aiogram.types import Message
 
-from database.db import cursor
+from database.db import conn, cursor
 from utils.gameplay_rules import FOOD_EFFECTS, RECIPES, care_clean, care_play, daily_reward, fishing_catch
+from utils.activity_rules import home_upgrade_cost
 from utils.values import name_to_id
 from utils.contract_progress import record_contract_action
 
@@ -21,6 +22,51 @@ def _add_item(user_id: int, item_id: str, name: str, emoji: str, count: int = 1)
             "INSERT INTO items (user_id,id,name,emoji,count,usage,usage_max,slot) VALUES (%s,%s,%s,%s,%s,0,0,0)",
             (user_id, item_id, name, emoji, count),
         )
+
+
+@router.message(Command("home"))
+async def home(message: Message):
+    user_id = message.from_user.id
+    cursor.execute("SELECT 1 FROM users WHERE user_id=%s", (user_id,))
+    if cursor.fetchone() is None:
+        return await message.reply("Сначала приручи лисичку через /start")
+    parts = (message.text or "").split(maxsplit=1)
+    action = parts[1].lower() if len(parts) == 2 else "status"
+    if action == "upgrade":
+        try:
+            cursor.execute("BEGIN")
+            cursor.execute("SELECT level FROM fox_homes WHERE user_id=%s FOR UPDATE", (user_id,))
+            row = cursor.fetchone()
+            level = row[0] if row else 1
+            cost = home_upgrade_cost(level)
+            cursor.execute("UPDATE users SET balance=balance-%s WHERE user_id=%s AND balance >= %s", (cost,user_id,cost))
+            if cursor.rowcount != 1:
+                conn.rollback()
+                return await message.reply(f"🏡 Улучшение стоит {cost} мани. Не хватает средств или сначала пройди /start.")
+            if row:
+                cursor.execute("UPDATE fox_homes SET level=level+1 WHERE user_id=%s", (user_id,))
+            else:
+                cursor.execute("INSERT INTO fox_homes (user_id,level) VALUES (%s,2)", (user_id,))
+            conn.commit()
+        except ValueError:
+            conn.rollback()
+            return await message.reply("🏡 Норка уже максимального уровня!")
+        except Exception:
+            conn.rollback()
+            raise
+        record_contract_action(user_id, "home")
+        return await message.reply(f"🏡 Норка улучшена до уровня {level + 1}! Экспедиции приносят больше ресурсов и мани.")
+    cursor.execute("SELECT level FROM fox_homes WHERE user_id=%s", (user_id,))
+    row = cursor.fetchone()
+    if row is None:
+        cursor.execute("INSERT INTO fox_homes (user_id,level) VALUES (%s,1) ON CONFLICT (user_id) DO NOTHING", (user_id,))
+        level = 1
+    else:
+        level = row[0]
+    if level >= 10:
+        return await message.reply(f"🏡 Уютная норка · уровень {level}/10 — максимальный.")
+    cost = home_upgrade_cost(level)
+    await message.reply(f"🏡 Норка · уровень {level}/10.\nСледующий уровень стоит {cost} 💰 и усилит награды экспедиции.\nУлучшить: /home upgrade")
 
 
 @router.message(Command("daily"))
