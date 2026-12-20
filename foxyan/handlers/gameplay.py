@@ -5,8 +5,8 @@ from aiogram.filters.command import Command
 from aiogram.types import Message
 
 from database.db import cursor
-from utils.gameplay_rules import RECIPES, care_clean, care_play, daily_reward, fishing_catch
-from utils.contract_progress import record_contract_action
+from utils.gameplay_rules import FOOD_EFFECTS, RECIPES, care_clean, care_play, daily_reward, fishing_catch
+from utils.values import name_to_id
 from utils.contract_progress import record_contract_action
 
 router = Router()
@@ -89,20 +89,47 @@ async def care(message: Message):
             return await message.reply("Лисичке нужно отдохнуть или она уже счастлива 💕")
         mood, energy = updated
         cursor.execute("UPDATE player SET mood = %s, energy = %s WHERE user_id = %s", (mood, energy, user_id))
+        record_contract_action(user_id, "care_play")
         return await message.reply(f"🎾 Вы поиграли! Настроение {mood}/100, энергия {energy}/100.")
     if action == "clean":
         cleanliness = care_clean(cleanliness)
         if cleanliness is None:
             return await message.reply("🧼 Лисичка уже чистая!")
         cursor.execute("UPDATE player SET cleanliness = %s WHERE user_id = %s", (cleanliness, user_id))
+        record_contract_action(user_id, "care_clean")
         return await message.reply(f"🧼 Норка прибрана. Чистота: {cleanliness}/100.")
     if action == "feed":
         cursor.execute("UPDATE items SET count = count - 1 WHERE user_id = %s AND id = 'apple' AND count > 0 RETURNING count", (user_id,))
         if cursor.fetchone() is None:
             return await message.reply("🍎 Нужны яблоки — найди их на прогулке или в экспедиции.")
         cursor.execute("UPDATE player SET food = LEAST(food_max, food + 20), mood = LEAST(100, mood + 5) WHERE user_id = %s", (user_id,))
+        record_contract_action(user_id, "care_feed")
         return await message.reply("🍎 Лисичка поела: +20 сытости и +5 настроения!")
     await message.reply(f"🦊 Настроение {mood}/100 · чистота {cleanliness}/100 · энергия {energy}/100\nДействия: /care play, /care feed, /care clean")
+
+
+@router.message(Command("eat"))
+async def eat(message: Message):
+    parts = (message.text or "").split(maxsplit=1)
+    raw_item = parts[1].lower() if len(parts) == 2 else ""
+    item_id = name_to_id.get(raw_item, raw_item)
+    effect = FOOD_EFFECTS.get(item_id)
+    if effect is None:
+        return await message.reply("🍽 Можно съесть: яблоко, сок, суп или чай. Пример: /eat суп")
+    user_id = message.from_user.id
+    cursor.execute("SELECT 1 FROM player WHERE user_id = %s", (user_id,))
+    if cursor.fetchone() is None:
+        return await message.reply("Сначала приручи лисичку через /start")
+    cursor.execute("UPDATE items SET count=count-1 WHERE user_id=%s AND id=%s AND count>0 RETURNING count", (user_id,item_id))
+    if cursor.fetchone() is None:
+        return await message.reply("Такого предмета в инвентаре нет.")
+    food, energy, mood = effect
+    cursor.execute(
+        "UPDATE player SET food=LEAST(food_max,food+%s), energy=LEAST(energy_max,energy+%s), mood=LEAST(100,mood+%s) WHERE user_id=%s",
+        (food, energy, mood, user_id),
+    )
+    record_contract_action(user_id, "use")
+    await message.reply(f"🍽 Лисичка съела {raw_item}. Сытость +{food}, энергия +{energy}, настроение +{mood} (с учётом максимумов).")
 
 
 @router.message(Command("fish"))

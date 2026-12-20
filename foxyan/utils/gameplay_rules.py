@@ -10,6 +10,13 @@ class Recipe:
     ingredients: dict[str, int]
 
 
+FOOD_EFFECTS = {
+    "apple": (20, 0, 5),
+    "juice": (30, 5, 5),
+    "soup": (40, 10, 10),
+    "tea": (0, 15, 10),
+}
+
 RECIPES = {
     "tea": Recipe("tea", "чай", "🍵", {"leaf": 1, "water": 1}),
     "soup": Recipe("soup", "суп", "🍲", {"mushroom": 1, "water": 3}),

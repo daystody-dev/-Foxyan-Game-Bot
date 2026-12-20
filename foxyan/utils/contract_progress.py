@@ -10,3 +10,8 @@ def record_contract_action(user_id: int, action: str) -> None:
         "WHERE user_id = %s AND day = %s AND action = %s AND claimed = FALSE",
         (user_id, day, action),
     )
+    cursor.execute(
+        "INSERT INTO action_stats (user_id, action, total) VALUES (%s,%s,1) "
+        "ON CONFLICT (user_id, action) DO UPDATE SET total = action_stats.total + 1",
+        (user_id, action),
+    )

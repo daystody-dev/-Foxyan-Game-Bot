@@ -139,3 +139,14 @@ cursor.execute("""CREATE TABLE IF NOT EXISTS activity_cooldowns(
 cursor.execute("""CREATE TABLE IF NOT EXISTS farms(
     user_id BIGINT PRIMARY KEY,
     planted_at TIMESTAMPTZ NOT NULL)""")
+cursor.execute("""CREATE TABLE IF NOT EXISTS action_stats(
+    user_id BIGINT NOT NULL,
+    action TEXT NOT NULL,
+    total INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, action))""")
+cursor.execute("""CREATE TABLE IF NOT EXISTS achievement_claims(
+    user_id BIGINT NOT NULL,
+    achievement TEXT NOT NULL,
+    reward INT NOT NULL,
+    claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, achievement))""")

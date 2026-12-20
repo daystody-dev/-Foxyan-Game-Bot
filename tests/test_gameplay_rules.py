@@ -1,6 +1,6 @@
 import unittest
 
-from foxyan.utils.gameplay_rules import RECIPES, care_clean, care_play, daily_reward, fishing_catch
+from foxyan.utils.gameplay_rules import FOOD_EFFECTS, RECIPES, care_clean, care_play, daily_reward, fishing_catch
 
 
 class GameplayRulesTests(unittest.TestCase):
@@ -27,6 +27,11 @@ class GameplayRulesTests(unittest.TestCase):
         self.assertTrue(all(1 <= fish <= 3 and 5 <= coins <= 20 for fish, coins in outcomes))
         with self.assertRaises(ValueError):
             fishing_catch(16)
+
+    def test_consumables_have_distinct_capped_stat_effects(self):
+        self.assertEqual(len(FOOD_EFFECTS), 4)
+        self.assertEqual(FOOD_EFFECTS["soup"], (40, 10, 10))
+        self.assertNotEqual(FOOD_EFFECTS["tea"], FOOD_EFFECTS["apple"])
 
     def test_six_recipes_have_positive_requirements(self):
         self.assertEqual(len(RECIPES), 6)
