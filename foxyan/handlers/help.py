@@ -41,6 +41,7 @@ async def func(message: Message):
 ✏ /setname
 📚 /catalog
 💸 /pay
+👤 /profile — карточка игрока (или ответом)
 🎁 /giftitem — подарок в ответ на сообщение
 ⚡ /ping
 🆔 /id

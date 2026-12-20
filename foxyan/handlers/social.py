@@ -1,12 +1,34 @@
 from aiogram import Router
 from aiogram.filters.command import Command
 from aiogram.types import Message
+from html import escape
 
 from database.db import conn, cursor
 from utils.contract_progress import record_contract_action
 from utils.values import name_to_id
 
 router = Router()
+
+
+@router.message(Command("profile"))
+async def profile(message: Message):
+    target = message.reply_to_message.from_user if message.reply_to_message else message.from_user
+    cursor.execute(
+        "SELECT u.nick,u.balance,p.level,p.exp,p.exp_max,p.energy,p.energy_max,p.mood "
+        "FROM users u JOIN player p ON p.user_id=u.user_id WHERE u.user_id=%s",
+        (target.id,),
+    )
+    row = cursor.fetchone()
+    if row is None:
+        return await message.reply("У этого игрока пока нет лисички.")
+    nick, balance, level, exp, exp_max, energy, energy_max, mood = row
+    nick = escape(nick or target.full_name)
+    await message.reply(
+        f"<b>🦊 Лисичка игрока {nick}</b>\n"
+        f"⭐ Уровень {level} · опыт {exp}/{exp_max}\n"
+        f"⚡ Энергия {energy}/{energy_max} · 💕 настроение {mood}/100\n"
+        f"💰 Мани {balance}"
+    )
 
 
 @router.message(Command("giftitem"))
