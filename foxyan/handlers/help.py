@@ -25,12 +25,15 @@ async def func(message: Message):
 💵 /top
 🎁 /daily — награда за вход
 🛠 /craft — рецепты
+🍽 /eat — съесть приготовленное
 🦊 /care — забота о лисичке
 🎣 /fish — рыбалка
+🏅 /achievements — достижения
 ⛏ /mine — добыча руды
 🌾 /farm — посадить/собрать
 😴 /rest — восстановить энергию
 🏋️ /train — улучшить параметры
+🌦 /weather — погода мира
 🧭 /expedition — вылазка
 📜 /quests — задания дня
 ✏ /setname

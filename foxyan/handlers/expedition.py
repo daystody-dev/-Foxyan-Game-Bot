@@ -9,8 +9,16 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from database.db import cursor
 from utils.expeditions import BIOMES, biome_encounters
 from utils.contract_progress import record_contract_action
+from utils.world_rules import WEATHERS, weather_bonus, weather_index
 
 router = Router()
+
+
+@router.message(Command("weather"))
+async def show_weather(message: Message):
+    today = datetime.now(timezone.utc).date()
+    label, hint = WEATHERS[weather_index(today)]
+    await message.reply(f"<b>🌍 Погода сегодня: {label}</b>\n{hint} Погода обновится в полночь UTC.")
 
 
 def _is_owner(call: CallbackQuery) -> bool:
@@ -25,8 +33,10 @@ async def show_biomes(message: Message):
     keyboard = InlineKeyboardBuilder()
     for index, (biome, _item_id, _name, _emoji) in enumerate(BIOMES):
         keyboard.button(text=biome, callback_data=f"expedition:{index}")
+    today = datetime.now(timezone.utc).date()
+    weather_label, weather_hint = WEATHERS[weather_index(today)]
     await message.reply(
-        "<b>🧭 Экспедиция</b>\nВыбери место для исследования. Новая вылазка доступна раз в 2 часа.",
+        f"<b>🧭 Экспедиция · {weather_label}</b>\n{weather_hint}\nВыбери место для исследования. Новая вылазка доступна раз в 2 часа.",
         reply_markup=keyboard.adjust(2).as_markup(),
     )
 
@@ -61,22 +71,25 @@ async def start_expedition(call: CallbackQuery):
         return await call.answer(f"Лисичка отдыхает ещё примерно {minutes} мин.", show_alert=True)
 
     encounter = secrets.choice(biome_encounters(biome_index))
+    today = datetime.now(timezone.utc).date()
+    weather_label, _weather_hint = WEATHERS[weather_index(today)]
+    amount, coins = weather_bonus(today, biome_index, encounter.amount, encounter.coins)
     cursor.execute("SELECT count FROM items WHERE user_id = %s AND id = %s", (call.from_user.id, encounter.item_id))
     row = cursor.fetchone()
     if row:
-        cursor.execute("UPDATE items SET count = count + %s WHERE user_id = %s AND id = %s", (encounter.amount, call.from_user.id, encounter.item_id))
+        cursor.execute("UPDATE items SET count = count + %s WHERE user_id = %s AND id = %s", (amount, call.from_user.id, encounter.item_id))
     else:
         cursor.execute(
             "INSERT INTO items (user_id, id, name, emoji, count, usage, usage_max, slot) "
             "VALUES (%s,%s,%s,%s,%s,0,0,0)",
-            (call.from_user.id, encounter.item_id, encounter.item_name, encounter.emoji, encounter.amount),
+            (call.from_user.id, encounter.item_id, encounter.item_name, encounter.emoji, amount),
         )
-    cursor.execute("UPDATE users SET balance = balance + %s WHERE user_id = %s", (encounter.coins, call.from_user.id))
+    cursor.execute("UPDATE users SET balance = balance + %s WHERE user_id = %s", (coins, call.from_user.id))
     cursor.execute("UPDATE player SET cleanliness = GREATEST(0, cleanliness - 5), mood = LEAST(100, mood + 3) WHERE user_id = %s", (call.from_user.id,))
     record_contract_action(call.from_user.id, "explore")
     await call.message.edit_text(
         f"<b>{encounter.biome}: находка!</b>\n"
         f"Лисичка обнаружила {encounter.discovery}.\n"
-        f"Награда: +{encounter.amount} {encounter.emoji} {encounter.item_name} и +{encounter.coins} 💰"
+        f"Погода: {weather_label}. Награда: +{amount} {encounter.emoji} {encounter.item_name} и +{coins} 💰"
     )
     await call.answer("Экспедиция завершена!")
