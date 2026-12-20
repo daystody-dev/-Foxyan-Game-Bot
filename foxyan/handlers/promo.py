@@ -16,7 +16,7 @@ async def func(message: Message):
     except:
         await message.reply("🤷‍♂️ Неверно\nПример: /newcode Название Сумма Активации")
         return
-    
+
     cursor.execute("SELECT balance FROM users WHERE user_id = %s", (user_id,))
     balance = cursor.fetchone()[0]
     try:
@@ -27,13 +27,15 @@ async def func(message: Message):
     except:
         await message.reply("‼️ Проверьте правильность ввода команды")
         return
-    
+
     if summ1 > 0 and act > 0:
         if balance >= summ1 * act:
-            cursor.execute(f"SELECT name FROM promo WHERE name = '{name}'")
+            cursor.execute("SELECT name FROM promo WHERE name = %s", (name,))
             f = cursor.fetchone()
             if f is None:
-                cursor.execute(f"UPDATE users SET balance = {balance - (summ1 * act)} WHERE user_id = %s", (user_id,))
+                cursor.execute("UPDATE users SET balance = balance - %s WHERE user_id = %s AND balance >= %s", (summ1 * act, user_id, summ1 * act))
+                if cursor.rowcount != 1:
+                    return await message.reply("<i>💰 Недостаточно мани для создания промокода</i>")
                 cursor.execute(f"INSERT INTO promo VALUES(%s, %s, %s, %s)", (user_id, name, summ1, act))
                 suu = summ1 * act
                 summ2 = '{:,}'.format(suu).replace(',', '.')
@@ -62,24 +64,24 @@ async def func(message: Message, bot: Bot):
     except:
         await message.reply("Не хватает аргументов!\nПример: /foxycode (название)")
         return
-        
-    cursor.execute(f"SELECT name FROM promo WHERE name = '{name}'")
+
+    cursor.execute("SELECT name FROM promo WHERE name = %s", (name,))
     f = cursor.fetchone()
     if f != None:
-        cursor.execute(f"SELECT act FROM promo WHERE name = '{name}'")
+        cursor.execute("SELECT act FROM promo WHERE name = %s", (name,))
         act = cursor.fetchone()
         if int(act[0]) > 0:
-            cursor.execute(f"SELECT name FROM promold WHERE name = '{name}'and user_id = %s", (user_id,))
+            cursor.execute("SELECT name FROM promold WHERE name = %s AND user_id = %s", (name, user_id))
             r = cursor.fetchone()
 
             if r is None:
-                cursor.execute(f"SELECT money FROM promo WHERE name='{name}'")
+                cursor.execute("SELECT money FROM promo WHERE name = %s", (name,))
                 summ = cursor.fetchone()[0]
                 summ2 = '{:,}'.format(summ).replace(',', '.')
                 cursor.execute("SELECT balance from users where user_id = %s", (user_id,))
                 balance = cursor.fetchone()[0]
-                cursor.execute(f"UPDATE users SET balance={summ + balance} WHERE user_id = %s", (user_id,))
-                cursor.execute(f"UPDATE promo SET act = {int(act[0]) - 1} WHERE name = '{name}'")
+                cursor.execute("UPDATE users SET balance = balance + %s WHERE user_id = %s", (summ, user_id))
+                cursor.execute("UPDATE promo SET act = act - 1 WHERE name = %s AND act > 0", (name,))
                 cursor.execute("INSERT INTO promold VALUES(%s, %s)", (user_id, name))
                 await message.reply(f"""
 <b>Опа! Промокод

@@ -23,9 +23,26 @@ async def func(message: Message):
 🔆 - /sell
 🐰 /shop
 💵 /top
+🎁 /daily — награда за вход
+🛠 /craft — рецепты
+🍽 /eat — съесть приготовленное
+🦊 /care — забота о лисичке
+⚔️ /hunt — бой с монстром
+🎣 /fish — рыбалка
+🏅 /achievements — достижения
+⛏ /mine — добыча руды
+🌾 /farm — посадить/собрать
+😴 /rest — восстановить энергию
+🏋️ /train — улучшить параметры
+🏡 /home — улучшать норку
+🌦 /weather — погода мира
+🧭 /expedition — вылазка
+📜 /quests — задания дня
 ✏ /setname
 📚 /catalog
 💸 /pay
+👤 /profile — карточка игрока (или ответом)
+🎁 /giftitem — подарок в ответ на сообщение
 ⚡ /ping
 🆔 /id
 ❔ /version</i>""")

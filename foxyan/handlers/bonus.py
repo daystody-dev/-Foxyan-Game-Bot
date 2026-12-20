@@ -4,6 +4,7 @@ from aiogram.filters.command import Command
 from database.db import cursor
 from keyboards import *
 from utils.values import *
+from utils.contract_progress import record_contract_action
 
 router = Router()
 
@@ -62,6 +63,7 @@ async def func(message: Message):
             cursor.execute("UPDATE users SET balance = balance + %s WHERE user_id = %s", (money, user_id))
         
         cursor.execute("UPDATE users SET bonus = 'false' WHERE user_id = %s", (user_id,))
+        record_contract_action(user_id, "bonus")
         await message.reply(f"""
 <i>🎁 {nick}
 получил бонус

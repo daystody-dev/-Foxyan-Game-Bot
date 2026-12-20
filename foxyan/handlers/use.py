@@ -4,6 +4,7 @@ from aiogram.filters.command import Command
 from database.db import cursor
 from keyboards import *
 from utils.values import *
+from utils.contract_progress import record_contract_action
 
 router = Router()
 
@@ -116,7 +117,8 @@ async def func(call: CallbackQuery):
             return await call.answer(text="🍭 Ты не хочешь кушать")
 
         cursor.execute("UPDATE items SET count = count - 1 WHERE id = %s and user_id = %s", ("apple", user_id))
-        cursor.execute("UPDATE player SET food = food + 20 WHERE user_id = %s", (user_id,))
+        cursor.execute("UPDATE player SET food = LEAST(food_max, food + 20) WHERE user_id = %s", (user_id,))
+        record_contract_action(user_id, "use")
         await call.message.answer(f"""
 <i> 🍎 {nick} поел
 <code>··············</code>

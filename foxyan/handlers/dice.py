@@ -3,47 +3,51 @@ from aiogram import Router, F
 from aiogram.types import Message
 from aiogram.filters.command import Command
 from database.db import cursor
-from keyboards import *
-from utils.values import *
 
 router = Router()
+_active_games: set[int] = set()
+
+
+from utils.game_rules import dice_payout, parse_bet
+from utils.contract_progress import record_contract_action
 
 @router.message(Command("dice"))
 @router.message(F.text.lower().startswith("кубик"))
 async def func(message: Message):
     user_id = message.from_user.id
-    global is_dice
-    my_value = int(message.text.split()[1])
-    stavka = int(message.text.split()[2])
-    cursor.execute("SELECT balance FROM users WHERE user_id = %s", (user_id,))
-    balance = cursor.fetchone()[0]
-    if 6 < my_value <= 0:
-        return await message.reply("<i>🙅‍♂️ Выбери цифру от 1 до 6</i>")
-    
-    if balance < stavka:
-        return await message.reply("<i>💰 У тебя мало мани</i>")
+    parsed = parse_bet(message.text)
+    if parsed is None:
+        return await message.reply("Формат: /dice <число 1–6> <ставка больше 0>")
+    face, stake = parsed
+    if user_id in _active_games:
+        return await message.reply("🙅 Закончи свою прошлую игру")
 
-    if is_dice:
+    # Conditional debit makes simultaneous bets unable to overspend.
+    cursor.execute(
+        "UPDATE users SET balance = balance - %s WHERE user_id = %s AND balance >= %s",
+        (stake, user_id, stake),
+    )
+    if cursor.rowcount != 1:
+        return await message.reply("💰 У тебя недостаточно мани или нет лисички")
+
+    _active_games.add(user_id)
+    roll_started = False
+    try:
         dice_msg = await message.reply_dice()
-        dice_value = dice_msg.dice.value
-        multi = 1.0 + dice_value*0.2
-        win = int(stavka * multi)
-        is_dice = False
-        chance = [1, 2]
+        roll_started = True
         await asyncio.sleep(4)
-
-        if my_value == dice_value:
-            cursor.execute(f"UPDATE users SET balance = balance + %s WHERE user_id = %s", (win, user_id))
-            await message.reply(f"""
-<b>Удача 💪 {multi}</b>
-<i><code>+{win}</code> 💰 мани</i>""",
-message_effect_id="5046509860389126442")
+        dice_value = dice_msg.dice.value
+        record_contract_action(user_id, "dice")
+        if face == dice_value:
+            gross_payout = dice_payout(dice_value, stake)
+            cursor.execute("UPDATE users SET balance = balance + %s WHERE user_id = %s", (gross_payout, user_id))
+            await message.reply(f"🎉 Удача! Выпало {dice_value}. +{gross_payout} 💰")
         else:
-            cursor.execute(f"UPDATE users SET balance = balance - %s WHERE user_id = %s", (stavka, user_id))
-            await message.reply(f"""
-<b>Невезуха 😦</b>
-<i><code>-{stavka}</code> 💰 мани</i>""",
-message_effect_id="5046589136895476101")
-        is_dice = True
-    else:
-        await message.reply("<i>🙅 Закончи прошлую игру</i>")
+            await message.reply(f"Невезуха 😦 Выпало {dice_value}. −{stake} 💰")
+    except Exception:
+        # Refund only if Telegram failed before returning a roll.
+        if not roll_started:
+            cursor.execute("UPDATE users SET balance = balance + %s WHERE user_id = %s", (stake, user_id))
+        raise
+    finally:
+        _active_games.discard(user_id)
