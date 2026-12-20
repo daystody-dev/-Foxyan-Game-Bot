@@ -5,6 +5,7 @@ from aiogram.filters.command import Command
 from database.db import cursor
 from keyboards import *
 from utils.values import *
+from utils.contract_progress import record_contract_action
 
 used = True
 router = Router()
@@ -125,6 +126,7 @@ async def func(message: Message):
             walk_ress = "пусто."
 
         cursor.execute("UPDATE users SET location = %s WHERE user_id = %s", ("not_in", user_id))
+        record_contract_action(user_id, "walk")
         await message.reply(f"""
 <i>🌤 {nick}
 Ты пришел

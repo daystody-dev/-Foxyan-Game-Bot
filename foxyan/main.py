@@ -11,7 +11,7 @@ from handlers import (
     bonus, catalog, dice, foxy, help, 
     hunting, inventory, market, pay, promo, 
     raznoe, register, setname, shop, skills, 
-    sql, test, top, use, walk)
+    sql, test, top, use, walk, contracts)
 
 bot = Bot(token=token, default=DefaultBotProperties(parse_mode="html"))
 dp = Dispatcher()
@@ -20,7 +20,7 @@ dp.include_routers(
     bonus.router, catalog.router, dice.router, foxy.router, help.router, 
     hunting.router, inventory.router, market.router, pay.router, promo.router, 
     raznoe.router, register.router, setname.router, shop.router, skills.router, 
-    sql.router, test.router, top.router, use.router, walk.router)
+    sql.router, test.router, top.router, use.router, walk.router, contracts.router)
 
 setup_logger()
 dp.message.middleware(ErrorMiddleware())

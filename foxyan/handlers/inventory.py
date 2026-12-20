@@ -4,6 +4,7 @@ from aiogram.filters.command import Command
 from database.db import cursor
 from keyboards import *
 from utils.values import *
+from utils.contract_progress import record_contract_action
 
 router = Router()
 
@@ -13,6 +14,7 @@ async def func(message: Message):
     user_id = message.from_user.id
     cursor.execute("SELECT id, name, emoji, count, usage, usage_max FROM items WHERE user_id = %s ORDER BY count DESC", (user_id,))
     rows = cursor.fetchall()
+    record_contract_action(user_id, "inventory")
 
     if rows:
         text = ""

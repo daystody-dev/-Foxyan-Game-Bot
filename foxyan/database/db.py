@@ -100,3 +100,16 @@ cursor.execute("""CREATE TABLE IF NOT EXISTS market(
     emoji TEXT,
     count INT,
     value INT)""")
+
+cursor.execute("""CREATE TABLE IF NOT EXISTS daily_contracts(
+    user_id BIGINT NOT NULL,
+    day DATE NOT NULL,
+    slot SMALLINT NOT NULL,
+    code TEXT NOT NULL,
+    action TEXT NOT NULL,
+    title TEXT NOT NULL,
+    target SMALLINT NOT NULL,
+    progress SMALLINT NOT NULL DEFAULT 0,
+    reward INT NOT NULL,
+    claimed BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (user_id, day, slot))""")

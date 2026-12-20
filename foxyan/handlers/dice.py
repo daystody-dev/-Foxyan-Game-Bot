@@ -9,6 +9,7 @@ _active_games: set[int] = set()
 
 
 from utils.game_rules import dice_payout, parse_bet
+from utils.contract_progress import record_contract_action
 
 @router.message(Command("dice"))
 @router.message(F.text.lower().startswith("кубик"))
@@ -36,6 +37,7 @@ async def func(message: Message):
         roll_started = True
         await asyncio.sleep(4)
         dice_value = dice_msg.dice.value
+        record_contract_action(user_id, "dice")
         if face == dice_value:
             gross_payout = dice_payout(dice_value, stake)
             cursor.execute("UPDATE users SET balance = balance + %s WHERE user_id = %s", (gross_payout, user_id))

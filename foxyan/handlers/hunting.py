@@ -3,6 +3,7 @@ from aiogram import Router, F
 from aiogram.types import Message, CallbackQuery
 from aiogram.filters.command import Command
 from aiogram.utils.keyboard import InlineKeyboardBuilder
+from utils.contract_progress import record_contract_action
 
 router = Router()
 hp = 10
@@ -69,6 +70,8 @@ async def player_attack(call: CallbackQuery):
         return await call.answer("Бой завершен!")
 
     hp -= 2
+    if hp <= 0:
+        record_contract_action(call.from_user.id, "hunt")
     
     try:
         await call.message.edit_text(text=f"""

@@ -2,6 +2,7 @@ from aiogram import Router, F
 from aiogram.types import Message, CallbackQuery
 from aiogram.filters.command import Command
 from database.db import cursor
+from utils.contract_progress import record_contract_action
 
 router = Router()
 
@@ -39,6 +40,7 @@ async def purchase(call: CallbackQuery, item_id: str):
             "INSERT INTO items (user_id, id, name, emoji, count, usage, usage_max, slot) VALUES (%s,%s,%s,%s,1,%s,%s,0)",
             (user_id, item_id, name, emoji, usage, usage_max),
         )
+    record_contract_action(user_id, "shop")
     await call.answer(f"+1 {emoji} {name}")
 
 

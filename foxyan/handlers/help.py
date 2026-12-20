@@ -23,6 +23,7 @@ async def func(message: Message):
 🔆 - /sell
 🐰 /shop
 💵 /top
+📜 /quests — задания дня
 ✏ /setname
 📚 /catalog
 💸 /pay

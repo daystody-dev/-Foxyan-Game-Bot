@@ -4,6 +4,7 @@ from aiogram.filters.command import Command
 from database.db import cursor
 from keyboards import *
 from utils.values import *
+from utils.contract_progress import record_contract_action
 
 router = Router()
 
@@ -61,7 +62,8 @@ async def func(message: Message):
     nick = message.from_user.username
 
     insert_market(user_id, item_id, nick, name, emoji, count, value)
-    update_item(user_id, item_id, count)
+    update_item(-count, item_id, user_id)
+    record_contract_action(user_id, "sell")
     await message.reply(f"""
 <i>✅ Ты выставил
 {emoji} {count} за 💰 {value}</i>""")

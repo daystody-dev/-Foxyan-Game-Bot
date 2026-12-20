@@ -3,6 +3,7 @@ from aiogram.types import Message
 from aiogram.filters.command import Command
 from database.db import cursor
 from keyboards import *
+from utils.contract_progress import record_contract_action
 
 router = Router()
 
@@ -30,6 +31,7 @@ async def func(message: Message):
     if reply_id != user_id:
         cursor.execute("UPDATE users SET balance = balance - %s WHERE user_id = %s", (summ, user_id))
         cursor.execute("UPDATE users SET balance = balance + %s WHERE user_id = %s", (summ, reply_id))
+        record_contract_action(user_id, "pay")
         await message.answer(f"<i>{reply_nick} получил +{summ} 💰 мани</i>")
     else:
         await message.answer(f"<i>{reply_nick} получил +{summ} 💰 мани</i>")
