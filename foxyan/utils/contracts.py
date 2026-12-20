@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import random
 
 ACTIONS = (
+    ("explore", "отправиться в экспедицию", "🧭"),
     ("walk", "собрать находки на прогулке", "🌿"),
     ("bonus", "забрать ежедневный бонус", "🎁"),
     ("dice", "сыграть в кубик", "🎲"),

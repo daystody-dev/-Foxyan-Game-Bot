@@ -113,3 +113,7 @@ cursor.execute("""CREATE TABLE IF NOT EXISTS daily_contracts(
     reward INT NOT NULL,
     claimed BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (user_id, day, slot))""")
+
+cursor.execute("""CREATE TABLE IF NOT EXISTS expedition_cooldowns(
+    user_id BIGINT PRIMARY KEY,
+    next_at TIMESTAMPTZ NOT NULL)""")
