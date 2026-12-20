@@ -23,6 +23,10 @@ async def func(message: Message):
 🔆 - /sell
 🐰 /shop
 💵 /top
+🎁 /daily — награда за вход
+🛠 /craft — рецепты
+🦊 /care — забота о лисичке
+🎣 /fish — рыбалка
 🧭 /expedition — вылазка
 📜 /quests — задания дня
 ✏ /setname

@@ -1,9 +1,11 @@
-"""Pure generator for Foxyan's 200 daily contract variants."""
+"""Pure generator for Foxyan's daily contract pool."""
 from dataclasses import dataclass
 import random
 
 ACTIONS = (
+    ("daily", "забрать награду за вход", "🎁"),
     ("explore", "отправиться в экспедицию", "🧭"),
+    ("fish", "выйти на рыбалку", "🎣"),
     ("walk", "собрать находки на прогулке", "🌿"),
     ("bonus", "забрать ежедневный бонус", "🎁"),
     ("dice", "сыграть в кубик", "🎲"),
@@ -34,7 +36,7 @@ class Contract:
 
 
 def all_contracts() -> tuple[Contract, ...]:
-    """Build 10 action families × 20 story variants = 200 playable contracts."""
+    """Build a distinct contract for every supported action/story combination."""
     result = []
     for action_index, (action, verb, emoji) in enumerate(ACTIONS):
         for variant, story in enumerate(STORIES):
@@ -49,7 +51,7 @@ def all_contracts() -> tuple[Contract, ...]:
 
 def daily_contracts(user_id: int, day: str, count: int = 3) -> tuple[Contract, ...]:
     """Stable per-player daily selection from the complete 200-contract pool."""
-    if not 1 <= count <= 200:
-        raise ValueError("count must be between 1 and 200")
+    if not 1 <= count <= len(all_contracts()):
+        raise ValueError(f"count must be between 1 and {len(all_contracts())}")
     rng = random.Random(f"foxyan-contracts:{user_id}:{day}")
     return tuple(rng.sample(all_contracts(), count))

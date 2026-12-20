@@ -81,14 +81,17 @@ cursor.execute("""CREATE TABLE IF NOT EXISTS player(
     skill_energy INT DEFAULT 0,
     energy_cahnce INT DEFAULT 1,
     skill_twins INT DEFAULT 0,
-    twins_change INT DEFAULT 1)""")
+    twins_change INT DEFAULT 1,
+    mood INT DEFAULT 50,
+    cleanliness INT DEFAULT 80)""")
 # Existing player tables need the columns required by the registration INSERT.
 for column, definition in (
     ("skill_damage", "INT DEFAULT 0"), ("damage", "INT DEFAULT 2"),
     ("skill_defense", "INT DEFAULT 0"), ("defense", "INT DEFAULT 0"),
     ("skill_walk", "INT DEFAULT 0"), ("skill_energy", "INT DEFAULT 0"),
     ("energy_cahnce", "INT DEFAULT 1"), ("skill_twins", "INT DEFAULT 0"),
-    ("twins_change", "INT DEFAULT 1"),
+    ("twins_change", "INT DEFAULT 1"), ("mood", "INT DEFAULT 50"),
+    ("cleanliness", "INT DEFAULT 80"),
 ):
     cursor.execute(f"ALTER TABLE player ADD COLUMN IF NOT EXISTS {column} {definition}")
 
@@ -117,3 +120,11 @@ cursor.execute("""CREATE TABLE IF NOT EXISTS daily_contracts(
 cursor.execute("""CREATE TABLE IF NOT EXISTS expedition_cooldowns(
     user_id BIGINT PRIMARY KEY,
     next_at TIMESTAMPTZ NOT NULL)""")
+
+cursor.execute("""CREATE TABLE IF NOT EXISTS fishing_cooldowns(
+    user_id BIGINT PRIMARY KEY,
+    next_at TIMESTAMPTZ NOT NULL)""")
+cursor.execute("""CREATE TABLE IF NOT EXISTS daily_streaks(
+    user_id BIGINT PRIMARY KEY,
+    last_claim DATE NOT NULL,
+    streak INT NOT NULL DEFAULT 0)""")

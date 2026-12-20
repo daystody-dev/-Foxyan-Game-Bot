@@ -72,6 +72,7 @@ async def start_expedition(call: CallbackQuery):
             (call.from_user.id, encounter.item_id, encounter.item_name, encounter.emoji, encounter.amount),
         )
     cursor.execute("UPDATE users SET balance = balance + %s WHERE user_id = %s", (encounter.coins, call.from_user.id))
+    cursor.execute("UPDATE player SET cleanliness = GREATEST(0, cleanliness - 5), mood = LEAST(100, mood + 3) WHERE user_id = %s", (call.from_user.id,))
     record_contract_action(call.from_user.id, "explore")
     await call.message.edit_text(
         f"<b>{encounter.biome}: находка!</b>\n"
