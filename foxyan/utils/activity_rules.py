@@ -26,6 +26,12 @@ def training_cost(current_level: int) -> int:
     return 25 * (current_level + 1)
 
 
+def combat_damage(base_damage: int, defense: int) -> int:
+    if base_damage < 0 or defense < 0:
+        raise ValueError("combat stats cannot be negative")
+    return max(0, base_damage - defense)
+
+
 def home_upgrade_cost(level: int) -> int:
     if level < 1 or level >= 10:
         raise ValueError("home level must be between 1 and 9")

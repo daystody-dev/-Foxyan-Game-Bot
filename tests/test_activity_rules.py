@@ -1,6 +1,6 @@
 import unittest
 
-from foxyan.utils.activity_rules import farm_yield, home_upgrade_cost, mine_reward, rest_energy, training_cost
+from foxyan.utils.activity_rules import combat_damage, farm_yield, home_upgrade_cost, mine_reward, rest_energy, training_cost
 
 
 class ActivityRulesTests(unittest.TestCase):
@@ -24,6 +24,13 @@ class ActivityRulesTests(unittest.TestCase):
         self.assertEqual(training_cost(2), 75)
         with self.assertRaises(ValueError):
             training_cost(20)
+
+    def test_defense_reduces_monster_damage(self):
+        self.assertEqual(combat_damage(3, 0), 3)
+        self.assertEqual(combat_damage(3, 2), 1)
+        self.assertEqual(combat_damage(3, 5), 0)
+        with self.assertRaises(ValueError):
+            combat_damage(-1, 0)
 
     def test_home_upgrade_cost_scales_and_caps(self):
         self.assertEqual(home_upgrade_cost(1), 100)

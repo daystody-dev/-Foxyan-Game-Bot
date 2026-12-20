@@ -27,6 +27,7 @@ async def func(message: Message):
 🛠 /craft — рецепты
 🍽 /eat — съесть приготовленное
 🦊 /care — забота о лисичке
+⚔️ /hunt — бой с монстром
 🎣 /fish — рыбалка
 🏅 /achievements — достижения
 ⛏ /mine — добыча руды
