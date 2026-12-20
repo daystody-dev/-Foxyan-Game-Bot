@@ -96,6 +96,7 @@ for column, definition in (
     cursor.execute(f"ALTER TABLE player ADD COLUMN IF NOT EXISTS {column} {definition}")
 
 cursor.execute("""CREATE TABLE IF NOT EXISTS market(
+    listing_id BIGSERIAL PRIMARY KEY,
     user_id BIGINT,
     id TEXT,
     nick TEXT,
@@ -103,6 +104,8 @@ cursor.execute("""CREATE TABLE IF NOT EXISTS market(
     emoji TEXT,
     count INT,
     value INT)""")
+cursor.execute("ALTER TABLE market ADD COLUMN IF NOT EXISTS listing_id BIGSERIAL")
+cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS market_listing_id_idx ON market(listing_id)")
 
 cursor.execute("""CREATE TABLE IF NOT EXISTS daily_contracts(
     user_id BIGINT NOT NULL,
@@ -128,3 +131,11 @@ cursor.execute("""CREATE TABLE IF NOT EXISTS daily_streaks(
     user_id BIGINT PRIMARY KEY,
     last_claim DATE NOT NULL,
     streak INT NOT NULL DEFAULT 0)""")
+cursor.execute("""CREATE TABLE IF NOT EXISTS activity_cooldowns(
+    user_id BIGINT NOT NULL,
+    activity TEXT NOT NULL,
+    ready_at TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (user_id, activity))""")
+cursor.execute("""CREATE TABLE IF NOT EXISTS farms(
+    user_id BIGINT PRIMARY KEY,
+    planted_at TIMESTAMPTZ NOT NULL)""")

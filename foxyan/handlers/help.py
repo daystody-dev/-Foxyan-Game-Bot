@@ -27,6 +27,10 @@ async def func(message: Message):
 🛠 /craft — рецепты
 🦊 /care — забота о лисичке
 🎣 /fish — рыбалка
+⛏ /mine — добыча руды
+🌾 /farm — посадить/собрать
+😴 /rest — восстановить энергию
+🏋️ /train — улучшить параметры
 🧭 /expedition — вылазка
 📜 /quests — задания дня
 ✏ /setname

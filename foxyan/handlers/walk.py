@@ -37,8 +37,11 @@ async def func(message: Message):
     if location == "ress":
         walk_ress = ""
         leaf_count = 0
+        cursor.execute("SELECT skill_walk FROM player WHERE user_id = %s", (user_id,))
+        skill_row = cursor.fetchone()
+        walk_bonus = min(20, skill_row[0] * 2) if skill_row else 0
 
-        if randint(1, 100) <= walk_chanche["leaf"]:
+        if randint(1, 100) <= min(95, walk_chanche["leaf"] + walk_bonus):
             leaf_count = randint(1, 3)
             cursor.execute("SELECT count FROM items WHERE user_id = %s AND id = %s", (user_id, "leaf"))
             row = cursor.fetchone()
@@ -50,7 +53,7 @@ async def func(message: Message):
                             (user_id, "leaf", "листья", "🍃", leaf_count, 0, 0))
             walk_ress += f"+{leaf_count} 🍃 листья\n"
 
-        if randint(1, 100) <= walk_chanche["apple"]:
+        if randint(1, 100) <= min(95, walk_chanche["apple"] + walk_bonus):
             apple_count = randint(1, 2)
             cursor.execute("SELECT count FROM items WHERE user_id = %s AND id = %s", (user_id, "apple"))
             row = cursor.fetchone()
@@ -62,7 +65,7 @@ async def func(message: Message):
                             (user_id, "apple", "яблоко", "🍎", apple_count, 0, 0))
             walk_ress += f"+{apple_count} 🍎 яблоко\n"
 
-        if randint(1, 100) <= walk_chanche["mushroom"]:
+        if randint(1, 100) <= min(95, walk_chanche["mushroom"] + walk_bonus):
             mushroom_count = 1
             cursor.execute("SELECT count FROM items WHERE user_id = %s AND id = %s", (user_id, "mushroom"))
             row = cursor.fetchone()

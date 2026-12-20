@@ -1,0 +1,34 @@
+import unittest
+
+from foxyan.utils.activity_rules import farm_yield, mine_reward, rest_energy, training_cost
+
+
+class ActivityRulesTests(unittest.TestCase):
+    def test_mining_rewards_cover_each_band(self):
+        self.assertEqual(mine_reward(1), ("stone", "камень", "🪨", 1))
+        self.assertEqual(mine_reward(8)[3], 2)
+        self.assertEqual(mine_reward(15)[3], 3)
+        self.assertEqual(mine_reward(20), ("relic", "обломок реликвии", "🔮", 2))
+        with self.assertRaises(ValueError):
+            mine_reward(21)
+
+    def test_farming_yield_scales_with_roll(self):
+        self.assertEqual(farm_yield(1), 2)
+        self.assertEqual(farm_yield(12), 3)
+        self.assertEqual(farm_yield(19), 4)
+        with self.assertRaises(ValueError):
+            farm_yield(0)
+
+    def test_training_cost_increases_and_has_a_cap(self):
+        self.assertEqual(training_cost(0), 25)
+        self.assertEqual(training_cost(2), 75)
+        with self.assertRaises(ValueError):
+            training_cost(20)
+
+    def test_resting_is_capped_at_max_energy(self):
+        self.assertEqual(rest_energy(20, 100), 45)
+        self.assertEqual(rest_energy(90, 100), 100)
+
+
+if __name__ == "__main__":
+    unittest.main()

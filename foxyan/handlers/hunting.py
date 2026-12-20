@@ -4,6 +4,7 @@ from aiogram.types import Message, CallbackQuery
 from aiogram.filters.command import Command
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from utils.contract_progress import record_contract_action
+from database.db import cursor
 
 router = Router()
 hp = 10
@@ -15,6 +16,13 @@ is_fighting = False
 async def monster_hits(message: Message):
     global hp, my_hp, damage, is_fighting
     
+    source = message.reply_to_message
+    user_id = source.from_user.id if source and source.from_user else None
+    defense = 0
+    if user_id is not None:
+        cursor.execute("SELECT defense FROM player WHERE user_id = %s", (user_id,))
+        row = cursor.fetchone()
+        defense = row[0] if row else 0
     kb = InlineKeyboardBuilder()
     kb.button(text="ударить", callback_data="attack")
     
@@ -24,7 +32,7 @@ async def monster_hits(message: Message):
         if hp <= 0: 
             break
             
-        my_hp -= damage
+        my_hp -= max(0, damage - defense)
         
         try:
             await message.edit_text(text=f"""
@@ -55,7 +63,7 @@ async def func(message: Message):
     kb = InlineKeyboardBuilder()
     kb.button(text="ударить", callback_data="attack")
     
-    msg = await message.answer(text=f"""
+    msg = await message.reply(text=f"""
 <b>🧟 Зомбарь</b>
 <code>............</code>
 <i>💕 {hp} | 👊 {damage}
@@ -66,10 +74,16 @@ async def func(message: Message):
 @router.callback_query(F.data == "attack")
 async def player_attack(call: CallbackQuery):
     global hp, my_hp, damage
+    source = call.message.reply_to_message if call.message else None
+    if not source or not source.from_user or source.from_user.id != call.from_user.id:
+        return await call.answer("Это не твой бой", show_alert=True)
+    cursor.execute("SELECT damage FROM player WHERE user_id = %s", (call.from_user.id,))
+    row = cursor.fetchone()
+    attack_damage = row[0] if row else 2
     if hp <= 0 or my_hp <= 0:
         return await call.answer("Бой завершен!")
 
-    hp -= 2
+    hp -= attack_damage
     if hp <= 0:
         record_contract_action(call.from_user.id, "hunt")
     
