@@ -26,6 +26,7 @@ ACHIEVEMENTS = (
     Achievement("market_buyer", "marketbuy", 3, "Удачная сделка", "Купи три лота у игроков", 75),
     Achievement("skilled_fox", "train", 5, "Упорная тренировка", "Улучши навыки пять раз", 100),
     Achievement("home_builder", "home", 3, "Хозяин норки", "Улучши дом три раза", 90),
+    Achievement("generous_friend", "gift", 5, "Щедрая лапка", "Подари предметы пять раз", 75),
 )
 
 BY_KEY = {achievement.key: achievement for achievement in ACHIEVEMENTS}

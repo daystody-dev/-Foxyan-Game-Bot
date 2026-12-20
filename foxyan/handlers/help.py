@@ -40,6 +40,7 @@ async def func(message: Message):
 ✏ /setname
 📚 /catalog
 💸 /pay
+🎁 /giftitem — подарок в ответ на сообщение
 ⚡ /ping
 🆔 /id
 ❔ /version</i>""")
